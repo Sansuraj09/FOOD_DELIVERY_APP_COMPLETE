@@ -1,0 +1,151 @@
+pip install -r requirements.txt{% extends "base.html" %}
+
+{% block title %}Order History - Food Delivery App{% endblock %}
+
+{% block extra_css %}
+<style>
+    .order-history-container {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 20px;
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .order-history-container h2 {
+        color: #fc8019;
+        margin-bottom: 30px;
+        font-size: 28px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th,
+    td {
+        padding: 14px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+
+    th {
+        background-color: #fc8019;
+        color: white;
+        font-weight: 600;
+    }
+
+    tr:hover {
+        background-color: #f9f9f9;
+    }
+
+    .status {
+        font-weight: bold;
+        padding: 6px 12px;
+        border-radius: 4px;
+        display: inline-block;
+        font-size: 12px;
+    }
+
+    .status.pending {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+
+    .status.delivered {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .status.cancelled {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+
+    .status.in-progress {
+        background-color: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .empty-msg {
+        text-align: center;
+        color: #666;
+        padding: 40px 20px;
+        font-size: 16px;
+    }
+
+    .empty-msg h3 {
+        color: #999;
+        margin-bottom: 20px;
+    }
+
+    .btn-home {
+        display: inline-block;
+        padding: 10px 20px;
+        margin-top: 20px;
+        background: #fc8019;
+        color: #fff;
+        text-decoration: none;
+        border-radius: 5px;
+        font-weight: bold;
+        transition: background-color 0.3s;
+    }
+
+    .btn-home:hover {
+        background: #e86f0f;
+    }
+
+    .price {
+        color: #fc8019;
+        font-weight: bold;
+    }
+
+    .date {
+        color: #666;
+        font-size: 14px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="order-history-container">
+    <h2>📦 Your Order History</h2>
+
+    {% if order_history and order_history|length > 0 %}
+        <table>
+            <tr>
+                <th>Order ID</th>
+                <th>Restaurant ID</th>
+                <th>Order Date</th>
+                <th>Payment Method</th>
+                <th>Status</th>
+                <th>Total Amount</th>
+            </tr>
+            {% for order in order_history %}
+                <tr>
+                    <td><strong>#{{ order.get_order_id() }}</strong></td>
+                    <td>{{ order.get_restaurant_id() }}</td>
+                    <td>
+                        <div class="date">{{ order.get_order_date() }}</div>
+                    </td>
+                    <td>{{ order.get_payment_method() }}</td>
+                    <td>
+                        <span class="status {% if order.get_status() == 'Pending' %}pending{% elif order.get_status() == 'Delivered' %}delivered{% elif order.get_status() == 'In Progress' %}in-progress{% else %}cancelled{% endif %}">
+                            {{ order.get_status() }}
+                        </span>
+                    </td>
+                    <td class="price">₹{{ "%.2f"|format(order.get_total_amount()) }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <div class="empty-msg">
+            <h3>You haven't placed any orders yet.</h3>
+            <p>Start ordering your favorite food now!</p>
+            <a href="{{ url_for('home.home') }}" class="btn-home">Browse Restaurants</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

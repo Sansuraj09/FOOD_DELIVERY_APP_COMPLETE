@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Menu - Food Delivery App{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        text-align: center;
+        padding: 40px 20px;
+        background: linear-gradient(135deg, #fc8019, #f5a623);
+        color: white;
+        border-radius: 8px;
+        margin-bottom: 40px;
+    }
+
+    .page-header h1 {
+        font-size: 32px;
+        margin: 0;
+        font-weight: bold;
+    }
+
+    .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 24px;
+    }
+
+    .menu-card {
+        background-color: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .menu-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+    }
+
+    .menu-name {
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+    }
+
+    .menu-description {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 10px;
+    }
+
+    .menu-price {
+        font-size: 16px;
+        font-weight: bold;
+        color: #fc8019;
+        margin-bottom: 8px;
+    }
+
+    .availability {
+        font-weight: bold;
+        margin-bottom: 12px;
+    }
+
+    .availability.available {
+        color: #28a745;
+    }
+
+    .availability.unavailable {
+        color: #dc3545;
+    }
+
+    .menu-form {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 12px;
+    }
+
+    .quantity-input {
+        width: 60px;
+        padding: 6px;
+        font-size: 14px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+
+    .add-to-cart-btn {
+        background-color: #fc8019;
+        border: none;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 4px;
+        font-weight: bold;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+        flex: 1;
+    }
+
+    .add-to-cart-btn:hover:not(:disabled) {
+        background-color: #e86f0f;
+    }
+
+    .add-to-cart-btn:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+    }
+
+    .no-items {
+        text-align: center;
+        margin-top: 80px;
+        color: #333;
+        font-size: 20px;
+    }
+
+    .cart-link {
+        display: inline-block;
+        margin-top: 30px;
+        padding: 10px 20px;
+        background-color: #2ecc71;
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: bold;
+    }
+
+    .cart-link:hover {
+        background-color: #27ae60;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if restaurant %}
+    {% set img = restaurant.get_image_path() %}
+    {% if img %}
+        {% set filename = img.lstrip('/') %}
+    {% else %}
+        {% set filename = 'images/default-restaurant.svg' %}
+    {% endif %}
+    <div class="page-header" style="background: url('{{ url_for('static', filename=filename) }}') center/cover no-repeat; color: white;">
+        <h1>🍽️ {{ restaurant.get_name() }} - Menu</h1>
+    </div>
+{% else %}
+    <div class="page-header">
+        <h1>🍽️ Explore Our Menu</h1>
+    </div>
+{% endif %}
+
+{% if menu_list and menu_list|length > 0 %}
+    <div class="menu-grid">
+        {% for menu in menu_list %}
+            <div class="menu-card">
+                <div>
+                    <h3 class="menu-name">{{ menu.get_item_name() }}</h3>
+                    <p class="menu-description">{{ menu.get_description() }}</p>
+                    <p class="menu-price">₹{{ "%.2f"|format(menu.get_price()) }}</p>
+                    <p class="availability {% if menu.is_available() %}available{% else %}unavailable{% endif %}">
+                        {% if menu.is_available() %}
+                            ✓ Available
+                        {% else %}
+                            ✗ Not Available
+                        {% endif %}
+                    </p>
+                </div>
+
+                <form action="{{ url_for('cart.handle_cart') }}" method="post" class="menu-form">
+                    <label for="qty-{{ menu.get_menu_id() }}" style="flex: 0; margin: 0;">Qty:</label>
+                    <input type="number" 
+                           id="qty-{{ menu.get_menu_id() }}" 
+                           name="quantity" 
+                           value="1" 
+                           min="1" 
+                           class="quantity-input"
+                           {% if not menu.is_available() %}disabled{% endif %}>
+                    
+                    <input type="hidden" name="itemId" value="{{ menu.get_menu_id() }}">
+                    <input type="hidden" name="action" value="add">
+                    <button type="submit" 
+                            class="add-to-cart-btn" 
+                            {% if not menu.is_available() %}disabled{% endif %}>
+                        Add to Cart
+                    </button>
+                </form>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="{{ url_for('menu.view_cart') }}" class="cart-link">View Cart</a>
+    </div>
+{% else %}
+    <div class="no-items">
+        <h2>No menu items available for this restaurant.</h2>
+        <a href="{{ url_for('home.home') }}" class="cart-link" style="display: inline-block; margin-top: 20px;">Back to Restaurants</a>
+    </div>
+{% endif %}
+{% endblock %}

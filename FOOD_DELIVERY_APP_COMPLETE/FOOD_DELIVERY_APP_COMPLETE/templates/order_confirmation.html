@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmation - Food Delivery App{% endblock %}
+
+{% block extra_css %}
+<style>
+    .confirmation-container {
+        max-width: 700px;
+        margin: 60px auto;
+        background-color: white;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        text-align: center;
+    }
+
+    .confirmation-container h2 {
+        color: #2ecc71;
+        font-size: 28px;
+        margin-bottom: 20px;
+    }
+
+    .success-icon {
+        font-size: 60px;
+        margin-bottom: 20px;
+    }
+
+    .order-details {
+        background-color: #f9f9f9;
+        padding: 20px;
+        border-radius: 8px;
+        margin: 20px 0;
+        text-align: left;
+    }
+
+    .order-detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .order-detail-row:last-child {
+        border-bottom: none;
+    }
+
+    .order-detail-label {
+        font-weight: bold;
+        color: #333;
+    }
+
+    .order-detail-value {
+        color: #666;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+    th,
+    td {
+        padding: 12px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+    }
+
+    th {
+        background-color: #fc8019;
+        color: white;
+    }
+
+    .home-btn {
+        display: inline-block;
+        margin-top: 30px;
+        background-color: #fc8019;
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 6px;
+        font-weight: bold;
+        font-size: 16px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background-color 0.3s;
+    }
+
+    .home-btn:hover {
+        background-color: #e86f0f;
+    }
+
+    .message {
+        color: #666;
+        font-size: 16px;
+        margin-top: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="confirmation-container">
+    <div class="success-icon">✓</div>
+    <h2>Order Placed Successfully!</h2>
+
+    <div class="order-details">
+        <div class="order-detail-row">
+            <span class="order-detail-label">Order ID:</span>
+            <span class="order-detail-value">{{ order.get_order_id() }}</span>
+        </div>
+        <div class="order-detail-row">
+            <span class="order-detail-label">Order Date:</span>
+            <span class="order-detail-value">{{ order.get_order_date() }}</span>
+        </div>
+        <div class="order-detail-row">
+            <span class="order-detail-label">Payment Method:</span>
+            <span class="order-detail-value">{{ order.get_payment_method() }}</span>
+        </div>
+        <div class="order-detail-row">
+            <span class="order-detail-label">Status:</span>
+            <span class="order-detail-value">{{ order.get_status() }}</span>
+        </div>
+        <div class="order-detail-row">
+            <span class="order-detail-label">Total Amount:</span>
+            <span class="order-detail-value" style="color: #fc8019; font-weight: bold;">₹{{ "%.2f"|format(order.get_total_amount()) }}</span>
+        </div>
+    </div>
+
+    <p class="message">
+        <strong>Estimated Delivery:</strong> 30–45 minutes
+    </p>
+
+    {% if order_items and order_items|length > 0 %}
+        <h3>Ordered Items</h3>
+        <table>
+            <tr>
+                <th>Item Name</th>
+                <th>Price (₹)</th>
+                <th>Quantity</th>
+                <th>Total</th>
+            </tr>
+            {% for item in order_items %}
+                <tr>
+                    <td>{{ item.get_menu_id() }}</td>
+                    <td>{{ "%.2f"|format(item.get_item_total() / item.get_quantity()) }}</td>
+                    <td>{{ item.get_quantity() }}</td>
+                    <td>{{ "%.2f"|format(item.get_item_total()) }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    {% endif %}
+
+    <p class="message">Thank you for ordering! Track your order in Order History.</p>
+
+    <a href="{{ url_for('home.home') }}" class="home-btn">Back to Home</a>
+</div>
+{% endblock %}

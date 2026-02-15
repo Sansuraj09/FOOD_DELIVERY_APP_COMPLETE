@@ -1,0 +1,65 @@
+pipeline {
+  agent any
+
+  environment {
+    REGISTRY = "<your-registry>"
+    IMAGE_NAME = "food-delivery-app"
+    IMAGE_TAG = "${env.BUILD_NUMBER ?: 'latest'}"
+  }
+
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+      }
+    }
+
+    stage('Build Python deps') {
+      steps {
+        sh 'python -V || true'
+        sh 'pip --version || true'
+      }
+    }
+
+    stage('Build Docker Image') {
+      steps {
+        script {
+          def image = "${env.REGISTRY}/${env.IMAGE_NAME}:${env.IMAGE_TAG}"
+          sh "docker build -t ${image} ."
+          // Login / push handled in next stage
+        }
+      }
+    }
+
+    stage('Push Image') {
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'docker-registry-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+          script {
+            sh 'echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin ${REGISTRY}'
+            sh "docker push ${REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}"
+          }
+        }
+      }
+    }
+
+    stage('Deploy to Kubernetes') {
+      steps {
+        withCredentials([file(credentialsId: 'kubeconfig-file', variable: 'KUBECONFIG')]) {
+          script {
+            sh 'kubectl --kubeconfig=$KUBECONFIG apply -f k8s/secret-example.yaml || true'
+            sh 'kubectl --kubeconfig=$KUBECONFIG apply -f k8s/deployment.yaml'
+            sh 'kubectl --kubeconfig=$KUBECONFIG apply -f k8s/service.yaml'
+            sh 'kubectl --kubeconfig=$KUBECONFIG apply -f k8s/ingress.yaml || true'
+            sh "kubectl --kubeconfig=$KUBECONFIG set image deployment/food-delivery-app food-delivery-app=${REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG} || true"
+          }
+        }
+      }
+    }
+  }
+
+  post {
+    always {
+      echo 'Pipeline finished'
+    }
+  }
+}

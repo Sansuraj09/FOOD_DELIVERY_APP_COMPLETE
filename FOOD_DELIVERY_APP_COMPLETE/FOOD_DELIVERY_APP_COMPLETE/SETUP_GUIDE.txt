@@ -1,0 +1,272 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║          FOOD DELIVERY APP - QUICK SETUP GUIDE (Windows/Mac/Linux)           ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+📦 STEP 1: SETUP PYTHON ENVIRONMENT
+═════════════════════════════════════════════════════════════════════════════
+
+Open terminal/command prompt in this folder and run:
+
+# Create virtual environment
+python -m venv venv
+
+# Activate (Windows - PowerShell)
+.\venv\Scripts\Activate.ps1
+
+# Activate (Windows - Command Prompt)
+venv\Scripts\activate
+
+# Activate (Mac/Linux)
+source venv/bin/activate
+
+✓ You should see "(venv)" at the start of your terminal line
+
+
+📦 STEP 2: INSTALL DEPENDENCIES
+═════════════════════════════════════════════════════════════════════════════
+
+pip install -r requirements.txt
+
+Expected packages:
+✓ Flask==2.3.3
+✓ Werkzeug==2.3.7
+✓ mysql-connector-python==8.0.33
+✓ Jinja2==3.1.2
+
+
+💾 STEP 3: SETUP DATABASE
+═════════════════════════════════════════════════════════════════════════════
+
+OPTION A: SQLite (Recommended for testing)
+──────────────────────────────────────────
+cd database
+python database_init.py
+cd ..
+
+This creates: database/food_delivery.db
+
+✓ No additional software needed
+✓ Perfect for development/testing
+✓ Can be easily deleted and recreated
+
+
+OPTION B: MySQL (For production)
+─────────────────────────────────
+# Install MySQL (https://www.mysql.com/downloads/)
+# Then run:
+
+mysql -u root -p < database/schema.sql
+
+When prompted, enter your MySQL password
+
+✓ More features than SQLite
+✓ Better for production
+✓ Requires MySQL Server running
+
+
+🚀 STEP 4: RUN THE APPLICATION
+═════════════════════════════════════════════════════════════════════════════
+
+Make sure you're in the project root folder, then:
+
+python src/app.py
+
+You should see:
+    * Running on http://127.0.0.1:5000
+
+✓ Application is running!
+
+
+🌐 STEP 5: OPEN IN BROWSER
+═════════════════════════════════════════════════════════════════════════════
+
+Open your browser and go to:
+
+    http://localhost:5000
+
+You should see:
+✓ Food Delivery App home page
+✓ List of restaurants
+✓ Login/Sign Up links
+
+
+✅ STEP 6: TEST THE APPLICATION
+═════════════════════════════════════════════════════════════════════════════
+
+1. Click "Sign Up"
+   - Create a new account
+   - Fill in: Username, Email, Phone, Password
+
+2. Click "Sign In"
+   - Login with your new account
+
+3. Click "View Menu" on any restaurant
+   - Browse food items
+   - Add items to cart (set quantity, click Add)
+
+4. Click "View Cart"
+   - See your selected items
+   - Update quantities or remove items
+   - Click "Proceed to Checkout"
+
+5. Click "Checkout"
+   - Enter delivery address
+   - Select payment method
+   - Click "Place Order"
+
+6. See confirmation page
+   - Order ID, total amount, etc.
+   - Click "Back to Home"
+
+7. Click "Order History"
+   - View all your past orders
+
+
+❌ TROUBLESHOOTING
+═════════════════════════════════════════════════════════════════════════════
+
+Issue: ModuleNotFoundError: No module named 'flask'
+Fix: Run -> pip install -r requirements.txt
+
+Issue: FileNotFoundError: [Errno 2] No such file or directory: 'food_delivery.db'
+Fix: Run -> cd database && python database_init.py && cd ..
+
+Issue: Port 5000 already in use
+Fix: Edit src/app.py line with "port=5000" and change to another port (5001, 5002, etc.)
+
+Issue: Template not found
+Fix: Make sure you run "python src/app.py" from the project ROOT folder, not from src/
+
+Issue: Cannot login
+Fix: Use "Sign Up" first to create an account, or check database was initialized
+
+
+📁 FOLDER STRUCTURE
+═════════════════════════════════════════════════════════════════════════════
+
+FOOD_DELIVERY_APP_COMPLETE/
+│
+├── src/                 ← All Python source code
+│   ├── app.py          ← Main Flask app (RUN THIS)
+│   ├── auth_routes.py  ← Login/Register
+│   ├── *_routes.py     ← Other routes
+│   ├── *.py            ← Models, DAO, utilities
+│
+├── templates/          ← HTML pages (Jinja2)
+│   ├── base.html
+│   ├── home.html
+│   ├── login.html
+│   └── ...
+│
+├── database/           ← Database files
+│   ├── database_init.py  ← Run this to create SQLite DB
+│   ├── schema.sql       ← MySQL schema
+│   └── food_delivery.db ← Created after running database_init.py
+│
+├── docs/               ← Documentation
+│   ├── 00_START_HERE.md
+│   ├── README.md
+│   ├── QUICK_REFERENCE.md
+│   └── ...
+│
+├── README.md           ← This file
+└── requirements.txt    ← Python packages
+
+
+📚 DOCUMENTATION
+═════════════════════════════════════════════════════════════════════════════
+
+Start with these files in order:
+
+1. README.md
+   - Project overview
+   - Feature list
+   - File structure
+
+2. docs/00_START_HERE.md
+   - Complete introduction
+   - Architecture overview
+
+3. docs/QUICK_REFERENCE.md
+   - Command reference
+   - Quick lookup
+
+4. docs/DATABASE_CONFIG.md
+   - Database options
+   - Setup instructions
+
+5. docs/JINJA2_TEMPLATE_GUIDE.md
+   - Template system
+   - How pages work
+
+6. docs/UI_UX_FLOW_GUIDE.md
+   - User flows
+   - Screenshots
+
+7. docs/DAO_PATTERN_GUIDE.md
+   - Data layer explanation
+
+
+🎯 DEFAULT TEST DATA
+═════════════════════════════════════════════════════════════════════════════
+
+If you ran database_init.py, sample data is already loaded:
+
+Restaurants:
+✓ Spice Junction (Indian)
+✓ The Dosa Corner (South Indian)
+✓ Chopstick Express (Chinese)
+✓ Namma Biryani (Indian)
+✓ Pasta Treats (Italian)
+✓ And many more...
+
+Menu Items:
+✓ Paneer Butter Masala - ₹180
+✓ Butter Naan - ₹40
+✓ Gobi Manchurian - ₹120
+✓ And more...
+
+NOTE: Create your own account for testing. Each account starts with empty cart.
+
+
+🔒 SECURITY
+═════════════════════════════════════════════════════════════════════════════
+
+Passwords are securely hashed with SHA-256:
+✓ Not stored in plain text
+✓ Cannot be reversed
+✓ Unique for each password
+
+Session Management:
+✓ Cookies stored in browser
+✓ Auto-logout after inactivity
+✓ CSRF protection ready
+
+
+🚀 NEXT STEPS
+═════════════════════════════════════════════════════════════════════════════
+
+After testing:
+
+1. Read docs/README.md for more details
+2. Explore the src/ folder to understand the code
+3. Customize as needed
+4. Deploy to production (see docs/DEPLOYMENT_GUIDE.md)
+
+
+✅ YOU'RE ALL SET!
+═════════════════════════════════════════════════════════════════════════════
+
+Your Food Delivery App is ready to use!
+
+Quick summary:
+1. python -m venv venv
+2. source venv/bin/activate (or .\venv\Scripts\activate on Windows)
+3. pip install -r requirements.txt
+4. cd database && python database_init.py && cd ..
+5. python src/app.py
+6. Visit http://localhost:5000
+
+Questions? Check the documentation in docs/ folder!
+
+Happy coding! 🎉

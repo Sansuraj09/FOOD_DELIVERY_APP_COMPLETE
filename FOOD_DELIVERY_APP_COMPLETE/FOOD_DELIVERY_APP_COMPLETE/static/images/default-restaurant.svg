@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
+  <rect width="100%" height="100%" fill="#f4f4f4"/>
+  <g transform="translate(40,40)">
+    <rect x="0" y="0" width="720" height="400" rx="12" fill="#ffffff" stroke="#e6e6e6"/>
+    <g transform="translate(24,24)">
+      <rect width="320" height="160" rx="8" fill="#fc8019" opacity="0.15"/>
+      <rect x="340" width="320" height="160" rx="8" fill="#e86f0f" opacity="0.08"/>
+      <g transform="translate(0,180)">
+        <rect width="680" height="12" rx="6" fill="#eeeeee"/>
+        <rect y="28" width="520" height="12" rx="6" fill="#eeeeee"/>
+      </g>
+      <text x="0" y="140" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#333">No image</text>
+      <text x="0" y="170" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#666">Default restaurant image</text>
+    </g>
+  </g>
+</svg>

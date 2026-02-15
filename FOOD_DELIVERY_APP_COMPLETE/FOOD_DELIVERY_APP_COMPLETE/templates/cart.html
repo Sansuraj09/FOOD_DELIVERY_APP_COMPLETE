@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}Your Cart - Food Delivery App{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .page-header h1 {
+        color: #fc8019;
+        font-size: 32px;
+    }
+
+    .cart-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .cart-item {
+        background-color: #ffffff;
+        padding: 20px;
+        margin-bottom: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .cart-item-details {
+        flex: 1;
+    }
+
+    .cart-item h3 {
+        margin: 0 0 10px 0;
+        color: #333;
+        font-size: 18px;
+    }
+
+    .cart-item p {
+        margin: 5px 0;
+        color: #666;
+    }
+
+    .cart-item-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    input[type="number"] {
+        width: 70px;
+        padding: 6px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    .update-btn,
+    .remove-btn {
+        background-color: #fc8019;
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 4px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        font-size: 12px;
+    }
+
+    .update-btn:hover {
+        background-color: #e86f0f;
+    }
+
+    .remove-btn {
+        background-color: #c0392b;
+    }
+
+    .remove-btn:hover {
+        background-color: #a93226;
+    }
+
+    .empty-cart {
+        text-align: center;
+        margin-top: 50px;
+        padding: 40px;
+    }
+
+    .empty-cart h2 {
+        color: #333;
+        font-size: 24px;
+    }
+
+    .add-more-items-btn {
+        background-color: #3498db;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: bold;
+        display: inline-block;
+        margin-top: 20px;
+        transition: background-color 0.3s;
+    }
+
+    .add-more-items-btn:hover {
+        background-color: #217dbb;
+    }
+
+    .proceed-to-checkout-btn {
+        background-color: #2ecc71;
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.3s;
+    }
+
+    .proceed-to-checkout-btn:hover {
+        background-color: #27ae60;
+    }
+
+    .actions {
+        margin-top: 30px;
+        text-align: center;
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .cart-summary {
+        background-color: #f9f9f9;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 30px;
+        text-align: right;
+    }
+
+    .cart-summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-size: 16px;
+    }
+
+    .total {
+        font-size: 20px;
+        font-weight: bold;
+        color: #fc8019;
+        border-top: 2px solid #ddd;
+        padding-top: 10px;
+        margin-top: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🛒 Your Cart</h1>
+</div>
+
+<div class="cart-container">
+    {% if cart and cart.get_items()|length > 0 %}
+        {% set total_amount = 0 %}
+        {% for item_id, item in cart.get_items().items() %}
+            {% set item_total = item.get_price() * item.get_quantity() %}
+            {% set total_amount = total_amount + item_total %}
+            <div class="cart-item">
+                <div class="cart-item-details">
+                    <h3>{{ item.get_name() }}</h3>
+                    <p><strong>Price per item:</strong> ₹{{ "%.2f"|format(item.get_price()) }}</p>
+                    <p><strong>Subtotal:</strong> ₹{{ "%.2f"|format(item_total) }}</p>
+                </div>
+                <div class="cart-item-actions">
+                    <form action="{{ url_for('cart.handle_cart') }}" method="post" style="display: flex; gap: 5px; align-items: center;">
+                        <label for="qty-{{ item.get_item_id() }}" style="margin-right: 5px;">Qty:</label>
+                        <input type="number" 
+                               id="qty-{{ item.get_item_id() }}" 
+                               name="quantity" 
+                               value="{{ item.get_quantity() }}" 
+                               min="1" 
+                               style="width: 50px;">
+                        
+                        <input type="hidden" name="itemId" value="{{ item.get_item_id() }}">
+                        <input type="hidden" name="action" value="update">
+                        <button type="submit" class="update-btn">Update</button>
+                    </form>
+
+                    <form action="{{ url_for('cart.handle_cart') }}" method="post" style="display: inline;">
+                        <input type="hidden" name="itemId" value="{{ item.get_item_id() }}">
+                        <input type="hidden" name="action" value="remove">
+                        <button type="submit" class="remove-btn">Remove</button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+
+        <div class="cart-summary">
+            <div class="cart-summary-row">
+                <span>Subtotal:</span>
+                <span>₹{{ "%.2f"|format(total_amount) }}</span>
+            </div>
+            <div class="cart-summary-row">
+                <span>Delivery Fee:</span>
+                <span>₹50.00</span>
+            </div>
+            <div class="cart-summary-row total">
+                <span>Total:</span>
+                <span>₹{{ "%.2f"|format(total_amount + 50) }}</span>
+            </div>
+        </div>
+
+        <div class="actions">
+            {% if session.get('restaurantId') %}
+                <a href="{{ url_for('menu.view_menu', restaurantId=session.get('restaurantId')) }}" class="add-more-items-btn">
+                    ← Add More Items
+                </a>
+            {% endif %}
+            <form action="{{ url_for('checkout.checkout') }}" method="get" style="display: inline;">
+                <button type="submit" class="proceed-to-checkout-btn">Proceed to Checkout →</button>
+            </form>
+        </div>
+    {% else %}
+        <div class="empty-cart">
+            <h2>Your cart is empty</h2>
+            <p>Add some delicious items to get started!</p>
+            <a href="{{ url_for('home.home') }}" class="add-more-items-btn">Browse Restaurants</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
